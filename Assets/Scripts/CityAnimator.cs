@@ -48,6 +48,16 @@ public class CityAnimator : MonoBehaviour
         }
     }
 
+    public void BackOutCar(Transform car)
+    {
+        Vector3 offset = car.localRotation * (Vector3.back * 0.5f);
+        int index = System.Array.IndexOf(cars, car);
+        if (index >= 0)
+            initialPositions[index] += offset;
+
+        car.localPosition += offset;
+    }
+
     public void StartDeadlock()
     {
         isDeadlocked = true;

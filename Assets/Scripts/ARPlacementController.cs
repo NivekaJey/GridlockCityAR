@@ -1,35 +1,61 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 
+[RequireComponent(typeof(ARRaycastManager))]
 public class ARPlacementController : MonoBehaviour
 {
     public GameObject objectToPlace;
+
+    [SerializeField] private TextMeshProUGUI placementHint;
+
+    private readonly List<ARRaycastHit> hits = new List<ARRaycastHit>();
     private ARRaycastManager raycastManager;
     private GameObject spawnedObject;
-    private static List<ARRaycastHit> hits = new List<ARRaycastHit>();
 
-    void Start()
+    void Awake()
     {
         raycastManager = GetComponent<ARRaycastManager>();
+
+#if UNITY_EDITOR
+        if (placementHint != null)
+        {
+            placementHint.text = "Hold right-click to look at the floor.\nLeft-click a detected surface to place the city.";
+        }
+#endif
     }
 
     void Update()
     {
-        // Only listen for touches if the city hasn't been placed yet
-        if (spawnedObject == null && Input.touchCount > 0)
-        {
-            Touch touch = Input.GetTouch(0);
+        if (spawnedObject != null || objectToPlace == null)
+            return;
 
-            if (touch.phase == TouchPhase.Began)
-            {
-                if (raycastManager.Raycast(touch.position, hits, TrackableType.PlaneWithinPolygon))
-                {
-                    Pose hitPose = hits[0].pose;
-                    spawnedObject = Instantiate(objectToPlace, hitPose.position, hitPose.rotation);
-                }
-            }
+        Vector2 position;
+        var touch = Touchscreen.current?.primaryTouch;
+        if (touch != null && touch.press.wasPressedThisFrame)
+        {
+            position = touch.position.ReadValue();
         }
+#if UNITY_EDITOR
+        else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            position = Mouse.current.position.ReadValue();
+        }
+#endif
+        else
+        {
+            return;
+        }
+
+        if (!raycastManager.Raycast(position, hits, TrackableType.PlaneWithinPolygon))
+            return;
+
+        Pose hitPose = hits[0].pose;
+        spawnedObject = Instantiate(objectToPlace, hitPose.position, hitPose.rotation);
+        if (placementHint != null)
+            placementHint.gameObject.SetActive(false);
     }
 }
