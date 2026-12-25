@@ -11,3 +11,7 @@ UserSettings/
 *.user 
 *.apk 
 *.aab 
+.utmp/
+*_BurstDebugInformation_DoNotShip/
+*.keystore
+*.jks
