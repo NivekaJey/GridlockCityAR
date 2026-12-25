@@ -10,6 +10,8 @@ public class ARPlacementController : MonoBehaviour
 {
     public GameObject objectToPlace;
 
+    public GameObject hint;
+
     [SerializeField] private TextMeshProUGUI placementHint;
 
     private readonly List<ARRaycastHit> hits = new List<ARRaycastHit>();
@@ -55,6 +57,8 @@ public class ARPlacementController : MonoBehaviour
 
         Pose hitPose = hits[0].pose;
         spawnedObject = Instantiate(objectToPlace, hitPose.position, hitPose.rotation);
+        spawnedObject.transform.localScale = Vector3.one * 0.2f;
+        if (hint != null) hint.SetActive(false);
         if (placementHint != null)
             placementHint.gameObject.SetActive(false);
     }
