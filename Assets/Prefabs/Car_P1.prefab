@@ -618,6 +618,7 @@ GameObject:
   - component: {fileID: 7040492699730416244}
   - component: {fileID: 5243435816031959927}
   - component: {fileID: 5044299003980510129}
+  - component: {fileID: 1111300829734512585}
   m_Layer: 0
   m_Name: Label
   m_TagString: Untagged
@@ -788,3 +789,15 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 5243435816031959927}
   m_maskType: 0
+--- !u!114 &1111300829734512585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9181578113523709824}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99e6b057a10530543a21d63a944398c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaceCamera
