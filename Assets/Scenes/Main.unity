@@ -437,7 +437,7 @@ MonoBehaviour:
   <trackablesChanged>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
-  m_PlanePrefab: {fileID: 0}
+  m_PlanePrefab: {fileID: 4446679128391599077, guid: e0017cd4500d0e642a8436ba066d84ee, type: 3}
   m_DetectionMode: 1
 --- !u!1 &832575517
 GameObject:
