@@ -11,15 +11,13 @@ public class CityAnimator : MonoBehaviour
 
     void Start()
     {
-        // Save the starting positions of all cars
         initialPositions = new Vector3[cars.Length];
         for (int i = 0; i < cars.Length; i++)
         {
             if (cars[i] != null)
                 initialPositions[i] = cars[i].localPosition;
         }
-        if (cycleRing != null) cycleRing.SetActive(false);
-    }
+        if (cycleRing != null) cycleRing.SetActive(false);}
 
     void Update()
     {
@@ -39,15 +37,12 @@ public class CityAnimator : MonoBehaviour
 
             cars[i].localPosition = targetPos;
         }
-
-        // 3. Cycle Ring Pulse
         if (isDeadlocked && cycleRing != null && cycleRing.activeInHierarchy)
         {
             float pulse = 1.0f + Mathf.PingPong(Time.time * 0.5f, 0.1f);
             cycleRing.transform.localScale = new Vector3(1.6f * pulse, 0.01f, 1.6f * pulse);
         }
     }
-
     public void BackOutCar(Transform car)
     {
         Vector3 offset = car.localRotation * (Vector3.back * 0.5f);
@@ -55,18 +50,15 @@ public class CityAnimator : MonoBehaviour
         if (index >= 0)
             initialPositions[index] += offset;
 
-        car.localPosition += offset;
-    }
+        car.localPosition += offset;}
 
     public void StartDeadlock()
     {
         isDeadlocked = true;
-        if (cycleRing != null) cycleRing.SetActive(true);
-    }
+        if (cycleRing != null) cycleRing.SetActive(true);}
 
     public void StopDeadlock()
     {
         isDeadlocked = false;
-        if (cycleRing != null) cycleRing.SetActive(false);
-    }
-}
+        if (cycleRing != null) cycleRing.SetActive(false);}
+        public void MoveCar(int i, Vector3 offset) => initialPositions[i] += offset;}

@@ -1,67 +1,59 @@
-using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
-
-public class GameManager : MonoBehaviour
+using UnityEngine; 
+using UnityEngine.UI; 
+using TMPro; 
+public class GameManager : MonoBehaviour 
+{ 
+public TextMeshProUGUI statusText; 
+public Button scanButton, towButton, backOutButton, resetButton; 
+public GameObject carP1; 
+public CityAnimator cityAnimator; 
+public RAGVisualizer graph; 
+bool backedOut;
+void Start() 
+{ 
+scanButton.onClick.AddListener(Scan); 
+towButton.onClick.AddListener(Tow); 
+backOutButton.onClick.AddListener(BackOut); 
+resetButton.onClick.AddListener(ResetCity); 
+Ready();}
+void Ready() 
+{ 
+SetStatus("Status: not scanned yet", Color.white); 
+scanButton.interactable = true; 
+towButton.interactable = backOutButton.interactable = false;}
+void Scan() 
+{ 
+bool deadlock = graph.HasCycle(); 
+SetStatus(deadlock ? "DEADLOCK: cycle found" : "SAFE: no cycle", 
+deadlock ? Color.red : Color.green); 
+towButton.interactable = backOutButton.interactable = deadlock; 
+scanButton.interactable = false; 
+if (deadlock) cityAnimator.StartDeadlock();} 
+void Tow() 
+{ 
+carP1.SetActive(false); 
+graph.Release(0, true); 
+Resolve("P1 terminated (tow truck)");} 
+void BackOut() 
+{ 
+backedOut = true; 
+cityAnimator.MoveCar(0, new Vector3(0, 0, -0.5f)); 
+graph.Release(0, false); 
+Resolve("P1 preempted (backed out)");} 
+void Resolve(string method) 
 {
-    [Header("UI References")]
-    public TextMeshProUGUI statusText;
-    public Button scanButton;
-    public Button towButton;
-    public Button backOutButton;
-
-    [Header("3D Objects")]
-    public GameObject carP1;
-    public CityAnimator cityAnimator;
-
-    private bool isScanned = false;
-    private bool isDeadlockResolved = false;
-
-    void Start()
-    {
-        towButton.interactable = false;
-        backOutButton.interactable = false;
-        statusText.text = "Status: Unsafe (Deadlock)";
-        statusText.color = Color.red;
-
-        scanButton.onClick.AddListener(OnScanClicked);
-        towButton.onClick.AddListener(OnTowClicked);
-        backOutButton.onClick.AddListener(OnBackOutClicked);
-    }
-
-    void OnScanClicked()
-    {
-        if (isDeadlockResolved) return;
-        isScanned = true;
-        statusText.text = "Status: DEADLOCK DETECTED";
-        statusText.color = Color.yellow;
-        towButton.interactable = true;
-        backOutButton.interactable = true;
-        scanButton.interactable = false;
-        cityAnimator.StartDeadlock();
-    }
-
-    void OnTowClicked()
-    {
-        if (!isScanned || isDeadlockResolved) return;
-        carP1.SetActive(false);
-        ResolveDeadlock("Process Terminated");
-    }
-
-    void OnBackOutClicked()
-    {
-        if (!isScanned || isDeadlockResolved) return;
-        cityAnimator.BackOutCar(carP1.transform);
-        ResolveDeadlock("Resource Preempted");
-    }
-
-    void ResolveDeadlock(string method)
-    {
-        isDeadlockResolved = true;
-        statusText.text = "Status: SAFE\n" + method;
-        statusText.color = Color.green;
-        towButton.interactable = false;
-        backOutButton.interactable = false;
-        cityAnimator.StopDeadlock();
-    }
-}
+cityAnimator.StopDeadlock(); 
+SetStatus("SAFE\n" + method, Color.green); 
+towButton.interactable = backOutButton.interactable = false;} 
+void ResetCity() 
+{ 
+carP1.SetActive(true); 
+if (backedOut) cityAnimator.MoveCar(0, new Vector3(0, 0, 0.5f)); 
+backedOut = false; 
+cityAnimator.StopDeadlock(); 
+graph.ResetGraph(); 
+Ready();} 
+void SetStatus(string text, Color color) 
+{ 
+statusText.text = text; 
+statusText.color = color;}}
